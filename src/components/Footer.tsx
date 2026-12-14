@@ -1,3 +1,5 @@
+import { SOCIAL } from "@/lib/social";
+
 // ============================================================
 // CONTACT DETAILS — edit here to update site-wide contact info.
 // ============================================================
@@ -9,9 +11,6 @@ const CONTACT = {
   email: "M.satilah@hotmail.com",
   addressLine1: "الرياض — المملكة العربية السعودية",
   mapUrl: "https://maps.app.goo.gl/qM6dk8rG2ouVMT8w8?g_st=iw",
-  instagram: "#",
-  linkedin: "#",
-  x: "#",
 };
 
 export function Footer() {
@@ -107,18 +106,18 @@ export function Footer() {
             <p className="text-[0.7rem] tracking-[0.3em] text-muted-foreground">تابعنا</p>
             <ul className="mt-6 space-y-3 text-[0.95rem] text-ink">
               <li>
-                <a href={CONTACT.instagram} target="_blank" rel="noopener" className="gold-line">
+                <a href={SOCIAL.tiktok} target="_blank" rel="noopener" className="gold-line">
+                  تيك توك
+                </a>
+              </li>
+              <li>
+                <a href={SOCIAL.instagram} target="_blank" rel="noopener" className="gold-line">
                   إنستجرام
                 </a>
               </li>
               <li>
-                <a href={CONTACT.linkedin} target="_blank" rel="noopener" className="gold-line">
+                <a href={SOCIAL.linkedin} target="_blank" rel="noopener" className="gold-line">
                   لينكدإن
-                </a>
-              </li>
-              <li>
-                <a href={CONTACT.x} target="_blank" rel="noopener" className="gold-line">
-                  إكس
                 </a>
               </li>
             </ul>
