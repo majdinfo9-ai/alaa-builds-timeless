@@ -3,10 +3,11 @@ import { SOCIAL } from "@/lib/social";
 
 const NAVY = "#232153";
 
-const LINKS: { label: string; href: string; primary?: boolean }[] = [
-  { label: "TikTok", href: SOCIAL.tiktok },
+const LINKS: { label: string; href: string; primary?: boolean; internal?: boolean }[] = [
+  { label: "Profile", href: "/", internal: true },
   { label: "Instagram", href: SOCIAL.instagram },
   { label: "LinkedIn", href: SOCIAL.linkedin },
+  { label: "TikTok", href: SOCIAL.tiktok },
   { label: "WhatsApp", href: SOCIAL.whatsapp, primary: true },
 ];
 
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/links")({
       { title: "ALAA AL BINA — آلاء البناء | Links" },
       {
         name: "description",
-        content: "آلاء البناء للمقاولات العامة والنجارة — TikTok · Instagram · LinkedIn · WhatsApp",
+        content: "آلاء البناء للمقاولات العامة والنجارة — Website · Instagram · LinkedIn · TikTok · WhatsApp",
       },
       { name: "theme-color", content: NAVY },
       { property: "og:title", content: "ALAA AL BINA — آلاء البناء" },
@@ -84,8 +85,7 @@ function LinksPage() {
               <a
                 key={l.label}
                 href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(l.internal ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                 className={
                   "flex h-[54px] items-center justify-center rounded-[14px] border-2 text-[1.05rem] font-bold transition-[transform,background-color,color] duration-200 active:scale-[0.98] " +
                   (l.primary
