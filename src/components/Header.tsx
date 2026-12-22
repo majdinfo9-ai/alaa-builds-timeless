@@ -1,65 +1,123 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CONTACT, HELLO, waLink } from "@/lib/company";
+import { onFrame } from "@/scene/engine";
+import { Lockup, Mark } from "./Brand";
+import { WhatsApp } from "./icons";
 
-const nav = [
-  { to: "/", label: "الرئيسية" },
-  { to: "/#about", label: "من نحن" },
-  { to: "/#services", label: "خدماتنا" },
-  { to: "/#projects", label: "المشاريع" },
-  { to: "/#contact", label: "تواصل" },
+export const NAV = [
+  { hash: "about", label: "من نحن" },
+  { hash: "services", label: "خدماتنا" },
+  { hash: "projects", label: "المشاريع" },
+  { hash: "team", label: "الفريق" },
+  { hash: "contact", label: "تواصل" },
 ];
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false);
+  const bar = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const home = path === "/";
 
+  // The bar takes the colour of whatever ground it is standing on.
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 40);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
+    let last = "";
+    return onFrame(() => {
+      const line = (bar.current?.offsetHeight ?? 64) / 2;
+      let ground = "paper";
+      for (const el of document.querySelectorAll<HTMLElement>("[data-ground]")) {
+        if (el === bar.current) continue;
+        const r = el.getBoundingClientRect();
+        // Raked sections take over once half of their edge has passed the bar.
+        const rake = el.dataset.raked === undefined ? 0 : innerWidth * 0.05;
+        if (r.top + rake <= line && r.bottom + rake > line) ground = el.dataset.ground!;
+      }
+      if (ground !== last && bar.current) bar.current.dataset.ground = last = ground;
+      return false;
+    });
+  }, [path]);
 
-  const light = !scrolled;
+  const show = () => {
+    menu.current?.showModal();
+    setOpen(true);
+  };
+  const hide = () => menu.current?.close();
+
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled ? "backdrop-blur-md bg-background/80 border-b border-hairline/60" : "bg-transparent"
-      }`}
+      ref={bar}
+      className={`head ${home ? "head-late" : ""}`}
+      data-ground={home ? "clear-light" : "paper"}
+      suppressHydrationWarning
     >
-      <div className="container-x mx-auto flex h-20 max-w-[1440px] items-center justify-between">
-        <Link to="/" className="flex flex-col leading-none">
-          <span className={`text-[1.05rem] font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>آلاء البناء</span>
-          <span className={`mt-1 text-[0.65rem] tracking-[0.3em] ${light ? "text-white/70" : "text-muted-foreground"}`}>ALAA · EST 2010</span>
+      <div className="wrap flex h-full items-center justify-between gap-6">
+        <Link to="/" className="flex h-11 items-center" aria-label="آلاء البناء، الصفحة الرئيسية">
+          <Lockup tag={false} className="h-9 w-auto md:h-10" />
         </Link>
-
-        <nav className="hidden items-center gap-9 md:flex">
-          {nav.map((n) => {
-            const active = n.to === path;
-            return (
-              <a
-                key={n.to}
-                href={n.to}
-                className={`text-[0.85rem] tracking-wide transition-colors duration-300 ${
-                  light
-                    ? active ? "text-white" : "text-white/75 hover:text-white"
-                    : active ? "text-ink" : "text-ink-soft hover:text-ink"
-                }`}
+        <nav className="hidden items-center gap-8 lg:flex" aria-label="التنقل الرئيسي">
+          {NAV.map((n) => (
+            <Link key={n.hash} to="/" hash={n.hash} className="py-2 text-base font-semibold">
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex items-center gap-1 md:gap-3">
+          <a
+            href={waLink(CONTACT.phoneRaw, HELLO)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-11 items-center gap-2 px-2 text-base font-bold"
+          >
+            <WhatsApp />
+            واتساب
+          </a>
+          <button
+            type="button"
+            onClick={show}
+            aria-expanded={open}
+            aria-haspopup="dialog"
+            className="flex h-11 w-11 items-center justify-center lg:hidden"
+          >
+            <span className="sr-only">القائمة</span>
+            <svg width="26" height="18" viewBox="0 0 26 18" stroke="currentColor" aria-hidden>
+              <path d="M0 2h26M0 9h26M9 16h17" strokeWidth="2.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <dialog ref={menu} className="menu" onClose={() => setOpen(false)} aria-label="القائمة">
+        <div className="flex h-full flex-col">
+          <div className="flex h-16 items-center justify-between px-5">
+            <Mark className="h-9 w-auto" />
+            <button
+              type="button"
+              onClick={hide}
+              className="flex min-h-11 items-center px-2 text-base font-bold"
+            >
+              إغلاق
+            </button>
+          </div>
+          <nav className="flex flex-1 flex-col justify-center px-6" aria-label="القائمة">
+            {[{ hash: "", label: "الرئيسية" }, ...NAV].map((n) => (
+              <Link
+                key={n.label}
+                to="/"
+                hash={n.hash || undefined}
+                onClick={hide}
+                className="py-1.5 text-[2.1rem] font-extrabold leading-normal"
               >
                 {n.label}
-              </a>
-            );
-          })}
-        </nav>
-
-        <a
-          href="/#contact"
-          className={`group hidden items-center gap-2 text-[0.8rem] font-semibold tracking-widest md:inline-flex ${light ? "text-white" : "text-ink"}`}
-        >
-          <span className="h-px w-6 bg-accent transition-all duration-500 group-hover:w-10" />
-          احجز استشارة
-        </a>
-      </div>
+              </Link>
+            ))}
+          </nav>
+          <div className="px-6 pb-8">
+            <Link to="/" hash="contact" onClick={hide} className="btn btn-light w-full">
+              ابدأ مشروعك
+            </Link>
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 }

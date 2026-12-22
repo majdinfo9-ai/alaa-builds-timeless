@@ -1,30 +1,35 @@
+/** Shown when the server itself fails, so it depends on nothing: a closed door and a way back. */
 export function renderErrorPage(): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>تعذّر تحميل الصفحة — آلاء البناء</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
     <style>
-      body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
-      .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
-      .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; text-align: center; font: 500 18px/1.9 Cairo, Tahoma, system-ui, sans-serif; color: #fff; background: #232153; }
+      main { padding: 2rem 1.25rem; }
+      svg { height: 34vh; }
+      h1 { margin: 1.5rem 0 0; font-size: 1.9rem; font-weight: 800; line-height: 1.5; }
+      p { margin: .25rem 0 1.75rem; color: #d2cfe6; }
+      a, button { display: inline-block; min-height: 3.25rem; padding: .55rem 1.75rem; box-sizing: border-box; font: inherit; font-weight: 700; cursor: pointer; border: 0; color: #232153; background: #fff; }
+      a { color: #fff; background: none; text-underline-offset: .5em; }
+      :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
     </style>
   </head>
   <body>
-    <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
-      <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
-      </div>
-    </div>
+    <main>
+      <svg viewBox="-76 -184 152 470" aria-hidden="true">
+        <rect x="-66.5" y="-174" width="133" height="436" fill="#2B2960" />
+        <path d="M66.5 262H-66.5V-174H66.5" fill="none" stroke="#FFE7C4" stroke-width="3" />
+        <circle cx="-48" cy="60" r="5.5" fill="#E9C08A" />
+      </svg>
+      <h1>تعذّر تحميل الصفحة</h1>
+      <p>حدث خطأ غير متوقع. يمكنك المحاولة مجدداً.</p>
+      <button onclick="location.reload()">حاول مجدداً</button>
+      <a href="/">العودة إلى الرئيسية</a>
+    </main>
   </body>
 </html>`;
 }
