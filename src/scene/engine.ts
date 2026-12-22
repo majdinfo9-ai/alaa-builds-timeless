@@ -145,10 +145,12 @@ export function useScene(options: SceneOptions) {
         time = !moving ? o.plays : started < 0 ? 0 : Math.min(o.plays, now - started);
         playing = started >= 0 && time < o.plays;
       }
+      let drew = false;
       const drifting = moving && (o.idle?.() ?? false);
       if (p !== shown || dirty || playing || drifting) {
         shown = p;
         dirty = false;
+        drew = true;
         if (cv && o.draw && !o.waits?.(p)) {
           const cw = Math.round(view.w * ratio);
           const ch = Math.round(view.h * ratio);
@@ -167,7 +169,8 @@ export function useScene(options: SceneOptions) {
         if (o.waits?.(p)) dirty = true;
       }
       if (o.plays && !playing && started >= 0 && time < o.plays) dirty = true;
-      return p !== target || playing || drifting;
+      // One more frame after every change, so the header can read what this scene just set.
+      return p !== target || playing || drifting || drew;
     };
 
     const resize = new ResizeObserver(measure);
