@@ -1,184 +1,192 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { useRef, useState } from "react";
-import { services } from "@/components/Services";
-import { Reveal, SplitLines } from "@/components/Reveal";
-import { MagneticButton } from "@/components/MagneticButton";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { useRef, useState, type CSSProperties } from "react";
+import concretePhotos from "virtual:photos/concrete";
+import constructionPhotos from "virtual:photos/construction";
+import woodPhotos from "virtual:photos/wood";
+import { ClosedDoor } from "@/components/ClosedDoor";
+import { Lines } from "@/components/Lines";
+import { Picture } from "@/components/Picture";
+import { Tile } from "@/components/Tile";
+import { Forward, WhatsApp } from "@/components/icons";
+import { ORDINALS, SERVICES, STAGES, type ServiceSlug } from "@/content/services";
+import { CONTACT, SITE_URL, waLink } from "@/lib/company";
+import type { Photo } from "@/lib/photos";
+import { motionAllowed, useScene } from "@/scene/engine";
+import { MARK_LEFT, MARK_RIGHT, type Pt } from "@/scene/geometry";
+import { clamp } from "@/scene/math";
+import { Engraving, Surface, type WallName } from "@/sections/Materials";
+
+const PAGES: Record<
+  ServiceSlug,
+  { photos: Photo[]; window: string; wall: WallName; half: "left" | "right" }
+> = {
+  construction: {
+    photos: constructionPhotos,
+    window: "construction/75.JPG",
+    wall: "steel",
+    half: "left",
+  },
+  concrete: { photos: concretePhotos, window: "concrete/21.jpg", wall: "concrete", half: "left" },
+  woodworks: { photos: woodPhotos, window: "wood/25.jpg", wall: "walnut", half: "right" },
+};
+const STEP = 10;
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
-    const s = services.find((x) => x.slug === params.slug);
-    if (!s) throw notFound();
-    return { service: s };
+    const service = SERVICES.find((s) => s.slug === params.slug);
+    if (!service) throw notFound();
+    return { service };
   },
   head: ({ loaderData }) => {
-    if (!loaderData) {
-      return { meta: [{ title: "الخدمة غير موجودة — آلاء البناء" }, { name: "robots", content: "noindex" }] };
-    }
+    if (!loaderData)
+      return {
+        meta: [
+          { title: "الخدمة غير موجودة — آلاء البناء" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    const { title, short, slug } = loaderData.service;
+    const url = `${SITE_URL}/services/${slug}`;
     return {
       meta: [
-        { title: `${loaderData.service.title} — آلاء البناء` },
-        { name: "description", content: loaderData.service.short },
-        { property: "og:title", content: `${loaderData.service.title} — آلاء البناء` },
-        { property: "og:description", content: loaderData.service.short },
-        { property: "og:image", content: loaderData.service.cover },
+        { title: `${title} — آلاء البناء` },
+        { name: "description", content: short },
+        { property: "og:title", content: `${title} — آلاء البناء` },
+        { property: "og:description", content: short },
+        { property: "og:url", content: url },
+        { property: "og:image", content: `${SITE_URL}/og/${slug}.jpg` },
       ],
+      links: [{ rel: "canonical", href: url }],
     };
   },
   component: ServicePage,
   notFoundComponent: () => (
-    <div className="container-x mx-auto max-w-3xl py-40 text-center">
-      <h1 className="text-3xl font-bold text-ink">الخدمة غير موجودة</h1>
-      <Link to="/" className="mt-6 inline-block text-accent">الرئيسية</Link>
-    </div>
+    <ClosedDoor title="الخدمة غير موجودة" text="تجد كل خدماتنا في الصفحة الرئيسية." />
   ),
 });
 
+// The logo sits in a 430 by 700 box, the same one the engraving is drawn in.
+const cut = (pts: readonly Pt[]) =>
+  `polygon(${pts.map(([x, y]) => `${(((x + 215) / 430) * 100).toFixed(2)}% ${(((y + 350) / 700) * 100).toFixed(2)}%`).join(",")})`;
+
+function Hero({ slug, title, short }: { slug: ServiceSlug; title: string; short: string }) {
+  const track = useRef<HTMLElement>(null);
+  const mark = useRef<HTMLDivElement>(null);
+  const { photos, window: id, wall, half } = PAGES[slug];
+  const photo = photos.find((p) => p.id === id) ?? photos[0];
+  const left = half === "left";
+
+  // The opening grows as the visitor walks past it.
+  useScene({
+    track,
+    progress: (el) => clamp(-el.getBoundingClientRect().top / innerHeight),
+    sync: (p) => {
+      if (motionAllowed()) mark.current?.style.setProperty("--p", p.toFixed(4));
+    },
+  });
+
+  return (
+    <section
+      ref={track}
+      className={`service-hero ${wall === "concrete" ? "" : "dark"}`}
+      data-ground={wall === "concrete" ? "clear" : "clear-light"}
+    >
+      <Surface wall={wall} eager />
+      <div
+        ref={mark}
+        className="service-mark"
+        style={{ transformOrigin: left ? "28% 55%" : "81% 60%" }}
+        aria-hidden="true"
+      >
+        <Engraving id={slug} wall={wall} />
+        <div className="service-window" style={{ clipPath: cut(left ? MARK_LEFT : MARK_RIGHT) }}>
+          <div
+            style={
+              left
+                ? ({ position: "absolute", inset: "0 46% 0 2%" } as CSSProperties)
+                : ({ position: "absolute", inset: "24% 2% 3% 65%" } as CSSProperties)
+            }
+          >
+            <Picture
+              photo={photo}
+              sizes="(max-width: 720px) 60vw, 40vw"
+              eager
+              alt=""
+              className="w-full"
+            />
+          </div>
+        </div>
+      </div>
+      <div className="service-title">
+        <Lines as="h1" now lines={[title]} />
+        <p className="max-w-[26rem] text-[1.125rem] font-semibold leading-[1.85] md:text-[1.35rem]">
+          {short}
+        </p>
+      </div>
+    </section>
+  );
+}
+
 function ServicePage() {
   const { service } = Route.useLoaderData();
-  const heroRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "20%"]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1.05, 1.18]);
+  return <Service key={service.slug} slug={service.slug} />;
+}
 
-  const gal = service.gallery;
-  const overview = gal[Math.floor(gal.length / 2)];
-  const GALLERY_STEP = 12;
-  const [galleryCount, setGalleryCount] = useState(GALLERY_STEP);
-  const process = [
-    { k: "01", t: "دراسة", d: "نستمع، نزور الموقع، ونحلّل المتطلبات قبل أي خطوة." },
-    { k: "02", t: "تصميم", d: "نقترح حلولاً هندسية ومعمارية مدعومة بجداول واضحة." },
-    { k: "03", t: "تنفيذ", d: "فريق ميداني مؤهّل، رقابة يومية، ومواد مطابقة للمواصفات." },
-    { k: "04", t: "تسليم", d: "فحص شامل، وثائق كاملة، وضمان تشغيلي بعد التسليم." },
-  ];
+function Service({ slug }: { slug: ServiceSlug }) {
+  const service = SERVICES.find((s) => s.slug === slug)!;
+  const { photos } = PAGES[slug];
+  const [count, setCount] = useState(STEP);
+  const others = SERVICES.filter((s) => s.slug !== slug);
+  const write = waLink(
+    CONTACT.phoneRaw,
+    `السلام عليكم، أرغب في بدء مشروع مع آلاء البناء.\nنوع العمل: ${service.title}`,
+  );
 
   return (
     <>
-      {/* Hero */}
-      <section ref={heroRef} className="relative h-[85vh] overflow-hidden bg-muted">
-        <motion.img
-          src={service.cover}
-          alt={service.title}
-          style={reduce ? undefined : { y, scale }}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-        <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(23,23,23,0.15) 0%, rgba(23,23,23,0.35) 55%, rgba(247,244,239,0.9) 100%)" }} />
-        <div aria-hidden className="absolute inset-0 blueprint-grid opacity-40" />
-        <div className="container-x relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end pb-16 md:pb-24">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-[0.7rem] tracking-[0.4em] text-accent"
-          >
-            {service.en}
-          </motion.p>
-          <h1 className="mt-4 text-[3rem] font-bold leading-[1.05] text-white md:text-[6rem]">
-            <SplitLines text={service.title} delay={0.4} />
-          </h1>
-        </div>
-      </section>
+      <Hero slug={slug} title={service.title} short={service.short} />
 
-      {/* Overview */}
-      <section className="border-t border-hairline bg-background py-24 md:py-32">
-        <div className="container-x mx-auto grid max-w-[1440px] gap-14 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <Reveal kind="up">
-              <p className="text-[0.72rem] tracking-[0.4em] text-accent">نظرة عامة</p>
-              <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink md:text-[2.6rem]">
-                جودةٌ تُقاس بالتفاصيل.
-              </h2>
-            </Reveal>
-          </div>
-          <div className="md:col-span-7">
-            <div className="space-y-6 text-[1rem] leading-[2.05] text-ink-soft">
-              <Reveal kind="blur"><p>{service.short}</p></Reveal>
-              <Reveal kind="blur" delay={0.1}>
-                <p>
-                  نتعامل مع كل عنصر باعتباره جزءاً من كلٍّ أكبر. من اختيار المواد إلى تنفيذ أدق التفاصيل، نلتزم بمعايير مهنية صارمة لضمان جودة نهائية تليق باسم آلاء البناء.
-                </p>
-              </Reveal>
-              <Reveal kind="blur" delay={0.2}>
-                <p>
-                  نعمل بشفافية كاملة مع العميل عبر تقارير دورية، ونقاط تسليم واضحة، وإدارة ميدانية دقيقة تحترم الجدول الزمني.
-                </p>
-              </Reveal>
-            </div>
+      <section className="bg-paper">
+        <div className="wrap grid gap-8 py-20 md:grid-cols-12 md:py-36">
+          <Lines
+            className="display-lg md:col-span-6"
+            lines={["جودةٌ تُقاس", <span className="thin">بالتفاصيل.</span>]}
+          />
+          <div className="max-w-xl space-y-5 md:col-span-5 md:col-start-8 md:pt-4">
+            <p>
+              نتعامل مع كل عنصر باعتباره جزءاً من كلٍّ أكبر. من اختيار المواد إلى تنفيذ أدق
+              التفاصيل، نلتزم بمعايير مهنية صارمة لضمان جودة نهائية تليق باسم آلاء البناء.
+            </p>
+            <p>
+              نعمل بشفافية كاملة مع العميل عبر تقارير دورية، ونقاط تسليم واضحة، وإدارة ميدانية دقيقة
+              تحترم الجدول الزمني.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Wide image */}
-      <section className="bg-background pb-16">
-        <div className="container-x mx-auto max-w-[1600px]">
-          <Reveal kind="scale">
-            <div className="relative aspect-[16/8] overflow-hidden bg-muted shadow-soft">
-              <img src={overview} alt="" loading="lazy" className="h-full w-full object-cover" />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Process */}
-      <section className="border-t border-hairline bg-surface py-24 md:py-32">
-        <div className="container-x mx-auto max-w-[1440px]">
-          <Reveal kind="up">
-            <p className="text-[0.72rem] tracking-[0.4em] text-accent">منهجيّتنا</p>
-            <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink md:text-[2.8rem]">
-              أربع مراحل. لا اختصارات.
-            </h2>
-          </Reveal>
-          <div className="mt-14 grid gap-6 md:grid-cols-4">
-            {process.map((p, i) => (
-              <Reveal key={p.k} kind="up" delay={i * 0.08}>
-                <div className="group flex h-full flex-col border border-hairline bg-card p-8 transition-all duration-500 hover:border-accent/40 hover:shadow-soft">
-                  <span className="text-[0.7rem] tracking-[0.35em] text-accent">{p.k}</span>
-                  <h3 className="mt-6 text-xl font-bold text-ink">{p.t}</h3>
-                  <p className="mt-4 text-[0.92rem] leading-7 text-ink-soft">{p.d}</p>
-                  <span className="mt-8 h-px w-8 bg-accent transition-all duration-500 group-hover:w-full" />
-                </div>
-              </Reveal>
+      <section className="bg-white" data-ground="white">
+        <div className="wrap py-16 md:py-28">
+          <h2 className="display-md mb-8 md:mb-14">صور من داخل التنفيذ.</h2>
+          <div className="gallery">
+            {photos.slice(0, count).map((p, i) => (
+              <Tile
+                key={p.key}
+                photos={photos}
+                index={i}
+                sizes={
+                  i % 5 === 4
+                    ? "(max-width: 720px) 50vw, 100vw"
+                    : i % 5 === 0 || i % 5 === 3
+                      ? "(max-width: 720px) 100vw, 60vw"
+                      : "(max-width: 720px) 50vw, 36vw"
+                }
+              />
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Gallery — masonry */}
-      <section className="border-t border-hairline bg-background py-24 md:py-32">
-        <div className="container-x mx-auto max-w-[1600px]">
-          <div className="flex items-end justify-between">
-            <Reveal kind="up">
-              <p className="text-[0.72rem] tracking-[0.4em] text-accent">من الميدان</p>
-              <h2 className="mt-4 text-[2rem] font-bold leading-tight text-ink md:text-[2.8rem]">صور من داخل التنفيذ.</h2>
-            </Reveal>
-          </div>
-
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 md:gap-5">
-            {gal.slice(0, galleryCount).map((src: string, i: number) => (
-              <Reveal key={src + i} kind="up" delay={(i % 4) * 0.05}>
-                <motion.div
-                  whileHover={{ scale: 1.015 }}
-                  transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-                  className="group relative aspect-[4/5] overflow-hidden bg-muted shadow-soft"
-                >
-                  <img
-                    src={src}
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.06]"
-                  />
-                  <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-                </motion.div>
-              </Reveal>
-            ))}
-          </div>
-
-          {galleryCount < gal.length && (
-            <div className="mt-12 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setGalleryCount((c) => Math.min(c + GALLERY_STEP, gal.length))}
-                className="border border-hairline px-8 py-4 text-[0.82rem] font-semibold tracking-[0.25em] text-ink transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-background"
-              >
+          {count < photos.length && (
+            <div className="mt-10 flex justify-center md:mt-16">
+              <button type="button" className="btn" onClick={() => setCount((c) => c + STEP)}>
                 إظهار المزيد
               </button>
             </div>
@@ -186,17 +194,53 @@ function ServicePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="border-t border-hairline bg-background py-24 md:py-32">
-        <div className="container-x mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-          <div>
-            <p className="text-[0.72rem] tracking-[0.4em] text-accent">جاهزون؟</p>
-            <h3 className="mt-4 text-[1.8rem] font-bold text-ink md:text-[2.4rem]">لنبدأ بمشروعك التالي.</h3>
+      <section className="bg-paper">
+        <div className="wrap py-20 md:py-32">
+          <Lines
+            className="display-md mb-10 md:mb-16"
+            lines={["أربع مراحل.", <span className="thin">لا اختصارات.</span>]}
+          />
+          <ol className="stage-list">
+            {STAGES.map((s, i) => (
+              <li key={s.t}>
+                <h3 className="text-[2.2rem] font-extrabold leading-[1.5] md:text-[3.2rem]">
+                  <span className="thin">{ORDINALS[i]}</span> {s.t}
+                </h3>
+                <p className="max-w-md">{s.d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-indigo text-white" data-ground="indigo">
+        <div className="wrap py-20 md:py-32">
+          <Lines
+            className="display-lg"
+            lines={["لنبدأ", <span className="thin">بمشروعك التالي.</span>]}
+          />
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <a href={write} target="_blank" rel="noopener noreferrer" className="btn btn-light">
+              <WhatsApp />
+              تواصل معنا
+            </a>
+            <Link to="/" hash="services" className="btn btn-line">
+              كل الخدمات
+            </Link>
           </div>
-          <div className="flex gap-3">
-            <MagneticButton href="mailto:info@alaa-bg.com">تواصل معنا</MagneticButton>
-            <MagneticButton to="/" variant="ghost">كل الخدمات</MagneticButton>
-          </div>
+          <nav aria-label="خدمات أخرى" className="mt-16 md:mt-24">
+            {others.map((s) => (
+              <Link
+                key={s.slug}
+                to="/services/$slug"
+                params={{ slug: s.slug }}
+                className="flex min-h-16 items-center justify-between gap-6 border-t-2 border-white/30 py-4 text-[1.5rem] font-bold leading-normal hover:border-white md:text-[2.1rem]"
+              >
+                {s.title}
+                <Forward />
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
     </>
