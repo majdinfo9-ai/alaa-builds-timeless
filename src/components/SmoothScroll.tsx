@@ -1,43 +1,32 @@
 import { useEffect } from "react";
-import Lenis from "lenis";
-import { useRouterState } from "@tanstack/react-router";
+import { motionAllowed, onFrame, wake } from "@/scene/engine";
 
+/** Softens wheel steps on desktop only. Touch, keyboard and speed stay native. */
 export function SmoothScroll() {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({
-      duration: 1.35,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
+    if (!motionAllowed() || !matchMedia("(pointer: fine)").matches) return;
+    let stop: (() => void) | undefined;
+    let gone = false;
+    import("lenis").then(({ default: Lenis }) => {
+      if (gone) return;
+      const lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true });
+      window.__lenis = lenis;
+      const off = lenis.on("virtual-scroll", wake);
+      const leave = onFrame((now) => {
+        lenis.raf(now);
+        return lenis.isScrolling === "smooth";
+      });
+      stop = () => {
+        off();
+        leave();
+        lenis.destroy();
+        window.__lenis = undefined;
+      };
     });
-    (window as any).__lenis = lenis;
-    let raf = 0;
-    const loop = (time: number) => {
-      lenis.raf(time);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
     return () => {
-      cancelAnimationFrame(raf);
-      lenis.destroy();
-      (window as any).__lenis = undefined;
+      gone = true;
+      stop?.();
     };
   }, []);
-
-  // Lenis owns scroll internally, so the router's resetScroll (window.scrollTo)
-  // never reaches it. Force it back to top on every route change instead.
-  useEffect(() => {
-    const lenis = (window as any).__lenis as Lenis | undefined;
-    if (lenis) {
-      lenis.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo(0, 0);
-    }
-  }, [pathname]);
-
   return null;
 }

@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://alaa-elbenaa.com/sitemap.xml

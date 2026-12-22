@@ -1,116 +1,1576 @@
 @import "tailwindcss" source(none);
 @source "../src";
+@source not "../src/components/ui";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant motion (&:is(html.motion *));
+
+@font-face {
+  font-family: "Cairo";
+  src: url("./assets/fonts/cairo-arabic-variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Cairo";
+  src: url("./assets/fonts/cairo-latin-variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F;
+}
 
 @theme inline {
-  --font-sans: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
-  --font-display: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-hairline: var(--hairline);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-charcoal: var(--charcoal);
-
-  --shadow-soft: 0 1px 2px rgba(23,23,23,0.04), 0 8px 24px rgba(23,23,23,0.05);
-  --shadow-lift: 0 2px 6px rgba(23,23,23,0.06), 0 30px 60px -20px rgba(23,23,23,0.14);
+  --font-sans: "Cairo", system-ui, sans-serif;
+  --font-display: "Cairo", system-ui, sans-serif;
+  --color-indigo: #232153;
+  --color-indigo-deep: #17153b;
+  --color-indigo-lift: #302d6b;
+  --color-paper: #f4f1eb;
+  --color-walnut: #b07d4b;
+  --color-walnut-ink: #8a5a2e;
+  --color-light: #e9c08a;
+  --color-concrete: #b9b7b2;
+  --color-sand: #e4d9c6;
+  --color-mist: #d9d6ec;
+  --color-rule: rgb(35 33 83 / 0.18);
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-indigo);
+  --color-border: var(--color-rule);
+  --ease-build: cubic-bezier(0.76, 0, 0.18, 1);
+  --ease-settle: cubic-bezier(0.12, 0.9, 0.18, 1);
+  --ease-drop: cubic-bezier(0.7, 0, 0.95, 0.5);
+  --ease-flip: cubic-bezier(0.6, 0, 0.4, 1);
 }
 
 :root {
-  --background: #F7F4EF;
-  --surface: #FBFAF6;
-  --foreground: #171717;
-  --ink: #171717;
-  --ink-soft: #4a4744;
-  --card: #FFFFFF;
-  --card-foreground: #171717;
-  --muted: #EFEBE3;
-  --muted-foreground: #6b6660;
-  --border: #E5E1DA;
-  --hairline: #DAD5CB;
-  --accent: #C9A55C;
-  --accent-foreground: #FFFFFF;
-  --charcoal: #181818;
-  --radius: 0.25rem;
+  --beat: 600ms;
+  --slope: 0.57735;
+  --settle: cubic-bezier(0.12, 0.9, 0.18, 1);
+  --build: cubic-bezier(0.76, 0, 0.18, 1);
+  --drop: cubic-bezier(0.7, 0, 0.95, 0.5);
+  --flip: cubic-bezier(0.6, 0, 0.4, 1);
+  --head: 4rem;
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html { direction: rtl; }
+  * {
+    border-color: var(--color-rule);
+  }
+  html {
+    direction: rtl;
+    background: #f4f1eb;
+    scroll-padding-top: var(--head);
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    font-feature-settings: "kern", "ss01";
+    background-color: #f4f1eb;
+    color: #232153;
+    font-family: "Cairo", system-ui, sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.9;
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
-  ::selection { background: var(--accent); color: white; }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+  ::selection {
+    background: #232153;
+    color: #fff;
+  }
+  a,
+  button,
+  input,
+  textarea,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    cursor: pointer;
+  }
 }
 
-@utility container-x {
+@utility wrap {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
   padding-inline: 1.25rem;
-  @media (min-width: 768px) { padding-inline: 3rem; }
-  @media (min-width: 1280px) { padding-inline: 5rem; }
-}
-
-@utility hairline {
-  height: 1px;
-  background: var(--hairline);
-}
-
-@utility gold-line {
-  position: relative;
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: -6px;
-    right: 0;
-    height: 1px;
-    width: 2.5rem;
-    background: var(--accent);
-    transition: width 600ms cubic-bezier(.2,.8,.2,1);
+  @media (min-width: 768px) {
+    padding-inline: 3rem;
   }
-  &:hover::after { width: 100%; }
+  @media (min-width: 1280px) {
+    padding-inline: 5rem;
+  }
+}
+@utility display-xl {
+  font-weight: 800;
+  font-size: clamp(2.75rem, 11.5vw, 10rem);
+  line-height: 1.32;
+}
+@utility display-lg {
+  font-weight: 800;
+  font-size: clamp(2.4rem, 7vw, 6.5rem);
+  line-height: 1.38;
+}
+@utility display-md {
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4.2vw, 3.75rem);
+  line-height: 1.45;
+}
+@utility thin {
+  font-weight: 300;
 }
 
-@utility blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(169,138,90,0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(169,138,90,0.06) 1px, transparent 1px);
-  background-size: 80px 80px;
+/* ---------- lines of type that rise out of a mask. Room is left for the dots of ي and ب. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.1em 0.3em;
+  margin-block: -0.1em -0.3em;
+}
+.mask > .line {
+  display: block;
+}
+html.motion .rise .line {
+  transform: translateY(140%);
+}
+html.motion .rise-now .line {
+  animation: rise-now calc(var(--beat) * 1.4) var(--settle) calc(var(--i, 0) * 90ms) backwards;
+}
+@keyframes rise-now {
+  from {
+    transform: translateY(70%);
+  }
+}
+html.motion .rise[data-in] .line {
+  transform: none;
+  transition: transform calc(var(--beat) * 1.6) var(--settle) calc(var(--i, 0) * 110ms);
 }
 
-@utility blueprint-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(169,138,90,0.10) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(169,138,90,0.10) 1px, transparent 1px);
-  background-size: 96px 96px;
+/* ---------- button: one edge is a door ajar */
+.btn {
+  --cut: 1;
+  --h: 3.5rem;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: var(--h);
+  padding-inline: 1.75rem calc(1.5rem + var(--h) * var(--slope));
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--btn-ink, #fff);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--btn, #232153);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, calc(var(--h) * var(--slope)) 100%);
+  transition: clip-path 300ms var(--flip);
+}
+.btn:hover::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.btn-light {
+  --btn: #fff;
+  --btn-ink: #232153;
+}
+.btn-line {
+  --btn: transparent;
+  --btn-ink: currentColor;
+  padding-inline: 0.25rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.55em;
+}
+.btn-line:hover {
+  text-decoration-thickness: 4px;
 }
 
-@keyframes lineDraw {
-  0% { transform: scaleX(0); }
-  100% { transform: scaleX(1); }
+/* ---------- header */
+.head {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--head);
+  color: #232153;
+  background: #f4f1eb;
+  transition:
+    background-color 300ms var(--flip),
+    color 300ms var(--flip);
 }
-@keyframes floatSlow {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+.head[data-ground="indigo"] {
+  color: #fff;
+  background: #232153;
 }
-@keyframes shimmerLine {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+.head[data-ground="clear-light"] {
+  color: #fff;
+  background: transparent;
+}
+.head[data-ground="clear"] {
+  color: #232153;
+  background: transparent;
+}
+.head nav a {
+  position: relative;
+}
+.head nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 300ms var(--flip);
+}
+.head nav a:hover::after {
+  transform: none;
 }
 
-@utility animate-line-draw { animation: lineDraw 1.4s cubic-bezier(.7,0,.2,1) both; transform-origin: right; }
-@utility animate-float-slow { animation: floatSlow 6s ease-in-out infinite; }
+/* ---------- 0 to 2: the door, the threshold, the skyline */
+.opening {
+  position: relative;
+  background: #232153;
+}
+.opening .stage {
+  position: relative;
+}
+.door-screen {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  color: #fff;
+}
+.opening .door-screen,
+html.motion .opening .stage {
+  background: radial-gradient(ellipse 75% 75% at 50% 44%, #292760 0%, #232153 55%, #1c1a46 100%);
+}
+html.motion .opening .door-screen {
+  background: none;
+  pointer-events: none;
+}
+html.motion .opening .door-line {
+  pointer-events: auto;
+}
+.door-mark {
+  --z: min(56svh / 677, 56vw / 407);
+  position: absolute;
+  left: 50%;
+  top: 47svh;
+  width: calc(406.5 * var(--z));
+  height: calc(676.5 * var(--z));
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
+.door-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4svh;
+  text-align: center;
+  color: var(--color-mist);
+}
+.spill {
+  transform: skewX(var(--lean, 0deg));
+  transform-origin: 0 262px;
+}
+.skyline {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: #f4f1eb;
+  color: #232153;
+}
+.sky {
+  position: absolute;
+  inset-inline-start: max(1.25rem, 6vw);
+  top: calc(var(--head) + 3svh);
+  z-index: 2;
+}
+.sky h1 .a {
+  font-weight: 800;
+  font-size: min(13.4vw, 11svh);
+  line-height: 1.4;
+}
+.sky h1 .b {
+  font-weight: 300;
+  font-size: min(9vw, 7.4svh);
+  line-height: 1.5;
+}
+.numbers {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1.5svh;
+}
+.numbers .mask > .line {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.numbers dd {
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+.numbers dt {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.tower {
+  position: absolute;
+  bottom: 0;
+  overflow: hidden;
+}
+.tower img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tower-solid {
+  pointer-events: none;
+}
+.room-word {
+  position: absolute;
+  bottom: 9svh;
+  overflow: hidden;
+  padding-inline: 5vw;
+  color: #fff;
+  font-weight: 800;
+  font-size: 9.5vw;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.room-word span {
+  display: block;
+  padding-bottom: 0.12em;
+}
+.room-word i {
+  display: block;
+  height: 2px;
+  background: #fff;
+  transform-origin: right;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .sky h1 .a {
+    font-size: min(7.6vw, 15svh);
+  }
+  .sky h1 .b {
+    font-size: min(4.9vw, 9.6svh);
+  }
+  .numbers {
+    gap: 3rem;
+  }
+  .numbers dd {
+    font-size: min(3.3vw, 6svh);
+  }
+  .numbers dt {
+    font-size: 1.0625rem;
+  }
+  .room-word {
+    font-size: 5.2vw;
+    padding-inline: 2vw;
+  }
+}
+
+/* With motion the three screens become one pinned scene. */
+html:not(.motion) :is(.opening canvas, .rooms) {
+  display: none;
+}
+html.motion .opening {
+  height: 370svh;
+}
+html.motion .opening .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+html.motion .opening canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html.motion .opening :is(.door-screen, .skyline) {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+}
+html.motion .skyline {
+  background: none;
+  visibility: hidden;
+}
+html.motion .skyline .tower > * {
+  opacity: 0;
+}
+html.motion .skyline .tower-solid {
+  display: none;
+}
+html.motion .sky .line,
+html.motion .rooms span {
+  transform: translateY(150%);
+}
+html.motion .rooms i {
+  transform: scaleX(0);
+}
+@media (min-width: 720px) {
+  html.motion .opening {
+    height: 440svh;
+  }
+}
+
+/* The build. The resting state is the finished logo, so removing these animations completes it. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.seen) .door-screen {
+    & .cam {
+      animation: cam 3.2s linear both;
+    }
+    & .ink {
+      stroke-dasharray: 1;
+      animation: draw 0.8s var(--settle) var(--d, 0s) both;
+    }
+    & .survey {
+      animation: leave 0.65s var(--flip) 2.25s both;
+    }
+    & .node {
+      animation: pop 0.3s var(--settle) var(--d, 0s) both;
+    }
+    & .pillar {
+      animation: grow 0.72s var(--build) var(--d, 0s) both;
+    }
+    & .lintel {
+      animation: lock 0.26s var(--drop) 1.95s both;
+    }
+    & .whole {
+      animation: arrive 0.01s linear 2.2s both;
+    }
+    & .shake {
+      animation: shake 0.4s linear 2.2s both;
+    }
+    & .ring {
+      animation: ring 0.75s var(--settle) 2.2s forwards;
+    }
+    & .shutter {
+      animation: lift 0.85s var(--build) 2.4s both;
+    }
+    & .spill-in {
+      animation: arrive 0.85s var(--build) 2.45s both;
+    }
+    & .door-line {
+      animation: arrive 0.5s linear 2.75s both;
+    }
+  }
+  html:not(.seen) .head-late {
+    animation: head 0.6s var(--settle) 2.8s both;
+  }
+}
+.survey {
+  opacity: 0;
+}
+.ring {
+  opacity: 0;
+}
+.shutter {
+  transform: translateY(-560px);
+}
+@keyframes cam {
+  from {
+    transform: scale(0.94);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes leave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    r: 0;
+  }
+}
+@keyframes grow {
+  from {
+    transform: translateY(556px);
+  }
+}
+@keyframes lock {
+  from {
+    transform: translate(-80px, 46px);
+  }
+}
+@keyframes shake {
+  20% {
+    transform: translateY(6px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+  75% {
+    transform: translateY(1px);
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(0);
+  }
+}
+@keyframes head {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* ---------- page change: a wipe at 30 degrees, right to left */
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(wipe) {
+    &::view-transition-old(root) {
+      animation: none;
+    }
+    &::view-transition-new(root) {
+      animation: wipe 600ms var(--build) both;
+      mix-blend-mode: normal;
+    }
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: polygon(100% 0, 100% 0, calc(100% + 58vh) 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(-58vh 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- layout switches, matching the narrow test in scene/engine.ts */
+.only-wide {
+  display: none;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .only-wide {
+    display: block;
+  }
+  .only-narrow {
+    display: none;
+  }
+}
+.skyline {
+  container-type: size;
+}
+html.motion .tower img {
+  display: none;
+}
+.tower-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to top, rgb(233 192 138 / 0.55), rgb(233 192 138 / 0));
+  transition: opacity 200ms linear;
+}
+html.motion .skyline .tower-photo {
+  opacity: 1;
+}
+.tower-photo:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+.tower-photo:focus-visible::after {
+  box-shadow: inset 0 0 0 5px #232153;
+}
+
+/* ---------- phone menu: a leaf that swings in from the right */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: #232153;
+  overflow: auto;
+}
+.menu::backdrop {
+  background: transparent;
+}
+html.motion .menu[open] {
+  animation: wipe 420ms var(--build) both;
+}
+
+/* ---------- photo viewer */
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #fff;
+  background: #17153b;
+  touch-action: pan-y pinch-zoom;
+}
+.viewer::backdrop {
+  background: transparent;
+}
+.viewer-figure {
+  position: absolute;
+  inset: 0 0 5.5rem;
+  margin: 0;
+  background: #17153b;
+}
+.viewer-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: none !important;
+}
+.viewer-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 5.5rem;
+  padding: 0.5rem max(1.25rem, 3vw);
+  background: #17153b;
+}
+.viewer-bar button {
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.viewer-bar button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.5em;
+}
+
+/* ---------- small pieces */
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 60;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: #232153;
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.skip:focus {
+  transform: none;
+}
+main:focus {
+  outline: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seam {
+    stroke-dasharray: 1;
+    animation: draw 1.2s var(--build) both;
+  }
+}
+
+/* ---------- 4: two crafts */
+.crafts .stage {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.crafts canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.craft {
+  position: absolute;
+  z-index: 1;
+}
+.craft-link {
+  display: block;
+}
+.craft h3 {
+  font-weight: 800;
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+.craft p {
+  display: none;
+  max-width: 24rem;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.craft-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+@media (max-width: 719.98px), (max-aspect-ratio: 4/5) {
+  .craft {
+    inset-inline: 1.25rem;
+  }
+  .craft-left {
+    top: calc(53svh + 14svh);
+  }
+  .craft-right {
+    top: 53svh;
+  }
+  .craft-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 14svh;
+    border-top: 2px solid #232153;
+  }
+  .craft h3 {
+    font-size: clamp(1.4rem, 6.4vw, 2.6rem);
+  }
+  .craft-more {
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .craft {
+    width: min(27vw, 27rem);
+    top: 54%;
+    translate: 0 -50%;
+  }
+  .craft-left {
+    left: max(3rem, 5.5vw);
+    display: grid;
+    gap: 2.75rem;
+  }
+  .craft-right {
+    right: max(3rem, 5.5vw);
+  }
+  .craft h3 {
+    font-size: clamp(1.8rem, 3.1vw, 3.5rem);
+    padding-bottom: 0.4rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 2px solid #232153;
+  }
+  .craft p {
+    display: block;
+  }
+  .craft-more {
+    margin-top: 0.75rem;
+  }
+}
+html:not(.motion) .crafts .stage {
+  height: 100svh;
+  min-height: 42rem;
+}
+html.motion .crafts {
+  height: 230svh;
+}
+html.motion .crafts .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+@media (min-width: 720px) {
+  html.motion .crafts {
+    height: 270svh;
+  }
+}
+
+/* ---------- 5: four walls, each cut at 30 degrees into the next */
+.walls {
+  display: grid;
+  --rake: calc(100vw * var(--slope) * 0.22);
+  padding-bottom: var(--rake);
+  background: linear-gradient(#f4f1eb 50%, #232153 50%);
+}
+.wall {
+  --sun: 0.5;
+  position: relative;
+  isolation: isolate;
+  height: calc(100svh + var(--rake));
+  margin-bottom: calc(var(--rake) * -1);
+  overflow: hidden;
+  clip-path: polygon(0 var(--rake), 100% 0, 100% calc(100% - var(--rake)), 0 100%);
+  color: #232153;
+}
+.wall-dark {
+  color: #fff;
+}
+.wall-surface {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wall::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 40% 45%, transparent 35%, rgb(12 8 20 / 0.34) 100%);
+}
+.wall-dark::before {
+  background: radial-gradient(ellipse at 40% 45%, rgb(12 8 20 / 0.12) 30%, rgb(12 8 20 / 0.5) 100%);
+}
+.wall-mark {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--rake) + 5svh);
+  height: 48svh;
+  max-width: 80vw;
+  translate: -50% 0;
+}
+.wall-text {
+  position: absolute;
+  inset-inline: 1.25rem;
+  bottom: calc(var(--rake) + 5svh);
+}
+/* Three shafts of window light at 30 degrees from the vertical. */
+.wall-sun {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 150vmax;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0 22%,
+    rgb(255 244 222 / 0.85) 24% 34%,
+    transparent 36% 42%,
+    rgb(255 244 222 / 0.85) 44% 54%,
+    transparent 56% 62%,
+    rgb(255 244 222 / 0.7) 64% 74%,
+    transparent 76%
+  );
+  transform: translateX(calc((var(--sun) - 0.72) * 130vmax)) skewX(-30deg);
+  will-change: transform;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .walls {
+    grid-template-columns: 1fr 1fr;
+    --rake: calc(100vw * var(--slope) * 0.18);
+  }
+  .wall-full {
+    grid-column: 1 / -1;
+  }
+  .wall-full .wall-mark {
+    left: 21%;
+    top: 52%;
+    height: 62svh;
+    translate: -50% -50%;
+  }
+  .wall-full .wall-text {
+    inset-inline: max(3rem, 6vw) auto;
+    bottom: auto;
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .wall-half {
+    clip-path: polygon(
+      0 var(--half, 0px),
+      100% calc(var(--half, 0px) - var(--rake) / 2),
+      100% calc(100% - var(--rake)),
+      0 100%
+    );
+  }
+  .wall-half:nth-child(3) {
+    --half: calc(var(--rake) / 2);
+    clip-path: polygon(
+      0 var(--half),
+      100% 0,
+      100% calc(100% - var(--rake)),
+      0 calc(100% - var(--half))
+    );
+  }
+  .wall-half:nth-child(4) {
+    --half: var(--rake);
+    clip-path: polygon(
+      0 var(--half),
+      100% calc(var(--rake) / 2),
+      100% calc(100% - var(--rake) / 2),
+      0 100%
+    );
+  }
+  .wall-half .wall-mark {
+    top: calc(var(--rake) + 6svh);
+    height: 46svh;
+  }
+  .wall-half .wall-text {
+    inset-inline: max(2.5rem, 4vw);
+    bottom: calc(var(--rake) + 3svh);
+  }
+}
+
+/* ---------- 6: the work */
+.work {
+  position: relative;
+  overflow: clip;
+  color: #fff;
+  background: #232153;
+}
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+}
+.filter :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  min-height: 2.75rem;
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+.filter :is(a, button)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.2rem;
+  height: 3px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 300ms var(--flip);
+}
+.filter :is([aria-pressed="true"], [data-on="true"]) {
+  font-weight: 800;
+}
+.filter :is([aria-pressed="true"], [data-on="true"])::after {
+  transform: none;
+}
+.wall-of-work {
+  --p: 1;
+}
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+}
+.tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+}
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--settle);
+}
+.tile:hover img {
+  transform: scale(1.04);
+}
+.tile:focus-visible {
+  outline-offset: 3px;
+}
+html.motion .wall-of-work .work-grid {
+  --o: calc(1 - var(--p));
+  transform-origin: 100% 0;
+  transform: rotate(calc(var(--o) * -12deg)) scale(calc(1 + var(--o) * 0.28));
+}
+html.motion .wall-of-work .tile {
+  --way: 1;
+  transform: translateY(calc(var(--way) * var(--o) * 26svh));
+}
+html.motion .wall-of-work .tile:nth-child(2n) {
+  --way: 0.1;
+}
+@media (min-width: 720px) {
+  .work-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+  html.motion .wall-of-work .tile:nth-child(4n + 3) {
+    --way: 0.7;
+  }
+  html.motion .wall-of-work .tile:nth-child(4n) {
+    --way: 0.35;
+  }
+}
+/* A changed filter re-hangs the wall, tile by tile, behind a raked edge. */
+html.motion .tile img {
+  animation: hang 480ms var(--build) calc(var(--n, 0) * 28ms) both;
+}
+@keyframes hang {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 140% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(-40% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+/* ---------- 7: the building site */
+.stages {
+  position: relative;
+  color: #232153;
+  background: #e9decb;
+}
+.stages[data-ground="clear-light"] {
+  color: #fff;
+}
+.stages .stage {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+}
+.stages canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stages-text {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--head) + 1svh) 1.25rem 0;
+}
+.stages h3 {
+  font-weight: 800;
+  font-size: clamp(3rem, 15vw, 5rem);
+  line-height: 1.35;
+}
+.stages li p {
+  max-width: 24rem;
+  font-weight: 500;
+}
+html:not(.motion) .stages {
+  color: #fff;
+  background: #232153;
+}
+html:not(.motion) .stages ol {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: max(92svh, 47rem);
+}
+html:not(.motion) .stages h3 {
+  font-size: 1.75rem;
+}
+html:not(.motion) .stages canvas {
+  top: auto;
+  height: 100%;
+}
+html.motion .stages {
+  height: 280svh;
+}
+html.motion .stages .stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+html.motion .stages ol {
+  position: relative;
+}
+html.motion .stages li {
+  position: absolute;
+  inset: 0 0 auto;
+}
+html.motion .stages li .line {
+  transition: transform 520ms var(--settle);
+}
+html.motion .stages li p {
+  transition: opacity 260ms linear;
+}
+html.motion .stages li[data-at="next"] .line {
+  transform: translateY(145%);
+}
+html.motion .stages li[data-at="past"] .line {
+  transform: translateY(-145%);
+}
+html.motion .stages li:not([data-at="now"]) p {
+  opacity: 0;
+}
+html.motion .stages li:not([data-at="now"]) {
+  pointer-events: none;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  html.motion .stages {
+    height: 340svh;
+  }
+  .stages-text {
+    padding: 15svh max(3rem, 6vw) 0;
+    width: 50%;
+  }
+  .stages h3 {
+    font-size: min(9.5vw, 19svh);
+  }
+  .stages li p {
+    font-size: 1.25rem;
+  }
+}
+
+/* ---------- 9: Instagram */
+.insta {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--head) + 2rem) 1.25rem 4rem;
+  background: #fff;
+  overflow: hidden;
+}
+.insta canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+html:not(.motion) .insta canvas {
+  display: none;
+}
+.insta-card {
+  width: 100%;
+  max-width: 30rem;
+}
+.insta-ring {
+  padding: 5px;
+  border: 3px solid #b07d4b;
+  border-radius: 50%;
+}
+.insta-avatar {
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  color: #fff;
+  background: #232153;
+}
+.insta-follow {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  margin-top: 1.25rem;
+  color: #fff;
+  background: #232153;
+  font-weight: 700;
+}
+.insta-follow:hover {
+  background: #302d6b;
+}
+.insta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-top: 1.25rem;
+}
+.ig-tile {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.ig-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html.motion .insta .ig {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+html.motion .insta .ig-tile {
+  transform: scaleY(0);
+}
+html.motion .insta .insta-ring {
+  border-color: transparent;
+}
+html.motion .insta[data-landed] .insta-ring {
+  border-color: #b07d4b;
+  transition: border-color 400ms linear;
+}
+html.motion .insta[data-open] .ig {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms linear,
+    transform 600ms var(--settle);
+  transition-delay: calc(500ms + var(--i) * 80ms);
+}
+html.motion .insta[data-open] .ig-tile {
+  transform: none;
+  transition: transform 420ms var(--flip) calc(500ms + var(--i) * 80ms);
+}
+
+/* ---------- 10: the door again */
+.ending {
+  color: #fff;
+  background: #232153;
+}
+.ending-door {
+  position: relative;
+  height: 96svh;
+  min-height: 32rem;
+  overflow: hidden;
+}
+.ending-door canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ending-title {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--head) + 3svh) 1.25rem 0;
+  text-align: center;
+  font-weight: 800;
+  font-size: min(11.5vw, 8svh);
+  line-height: 1.4;
+}
+/* The light on the floor. It leaves the sill at 30 degrees and becomes the page the brief is written on. */
+.pool {
+  position: relative;
+  margin-top: -1px;
+  --door: 320px;
+  --open: 1;
+  --half: calc((100% - var(--door)) / 2);
+  --spread: calc(var(--half) * var(--open));
+  color: #232153;
+  background: linear-gradient(#f6d7a8, #fbeed8 30rem);
+  clip-path: polygon(
+    var(--half) 0,
+    calc(100% - var(--half)) 0,
+    calc(100% - var(--half) + var(--spread)) calc((100vw - var(--door)) / 2 * var(--slope)),
+    calc(100% - var(--half) + var(--spread)) 100%,
+    calc(var(--half) - var(--spread)) 100%,
+    calc(var(--half) - var(--spread)) calc((100vw - var(--door)) / 2 * var(--slope))
+  );
+}
+.brief {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 7rem 1.25rem 5rem;
+}
+.field {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  color: #232153;
+  background: #fff;
+  border: 2px solid #232153;
+  border-radius: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  resize: vertical;
+}
+.field:focus-visible,
+.choice input:focus-visible + span {
+  outline: 3px solid #232153;
+  outline-offset: 3px;
+}
+.choice {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice span {
+  display: grid;
+  place-items: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 2px solid #232153;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.choice input:checked + span {
+  color: #fff;
+  background: #232153;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .ending-title {
+    padding-inline: max(3rem, 6vw);
+    padding-top: calc(var(--head) + 6svh);
+    font-size: min(6.6vw, 13svh);
+    text-align: start;
+  }
+  .pool {
+    --reach: min(100%, 78rem);
+    --out: calc((var(--reach) - var(--door)) / 2);
+    --spread: calc(var(--out) * var(--open));
+    --fall: calc((min(100vw, 78rem) - var(--door)) / 2 * var(--slope));
+    clip-path: polygon(
+      var(--half) 0,
+      calc(100% - var(--half)) 0,
+      calc(100% - var(--half) + var(--spread)) var(--fall),
+      calc(100% - var(--half) + var(--spread)) 100%,
+      calc(var(--half) - var(--spread)) 100%,
+      calc(var(--half) - var(--spread)) var(--fall)
+    );
+  }
+  .brief {
+    padding-block: 13rem 6rem;
+  }
+}
+
+/* ---------- service pages: half of the logo is a window onto the work */
+.head[data-ground="white"] {
+  background: #fff;
+}
+.service-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100svh;
+  min-height: 38rem;
+  overflow: hidden;
+  color: #232153;
+}
+.service-hero.dark {
+  color: #fff;
+}
+.service-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 40% 45%, transparent 35%, rgb(12 8 20 / 0.34) 100%);
+}
+.service-hero.dark::after {
+  background: linear-gradient(
+    rgb(12 8 20 / 0.45),
+    rgb(12 8 20 / 0.12) 30% 50%,
+    rgb(12 8 20 / 0.72)
+  );
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .service-hero.dark::after {
+    background:
+      linear-gradient(270deg, rgb(12 8 20 / 0.62), rgb(12 8 20 / 0) 70%),
+      linear-gradient(rgb(12 8 20 / 0.4), rgb(12 8 20 / 0.05) 30%);
+  }
+}
+.service-mark {
+  --p: 0;
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: calc(var(--head) + 1svh);
+  height: 60svh;
+  aspect-ratio: 430 / 700;
+  translate: -50% 0;
+  transform: scale(calc(1 + var(--p) * 0.7));
+}
+.service-mark > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.service-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.service-window img {
+  position: absolute;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(calc(1.02 / (1 + var(--p) * 0.45)));
+}
+/* The wall is thick, so the opening keeps a shadow along its top and left edges. */
+.service-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgb(12 8 20 / 0.45), transparent 22%);
+}
+.service-title {
+  position: relative;
+  z-index: 2;
+  padding: 0 1.25rem 7svh;
+}
+.service-title h1 {
+  font-weight: 800;
+  font-size: clamp(2.9rem, 13.5vw, 4.5rem);
+  line-height: 1.38;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.75rem;
+}
+.gallery .tile {
+  grid-column: span 3;
+}
+.gallery .tile:nth-child(5n + 1),
+.gallery .tile:nth-child(5n + 4) {
+  grid-column: 1 / -1;
+  aspect-ratio: 4 / 3;
+}
+.gallery .tile img {
+  animation: none;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  .service-hero {
+    justify-content: center;
+  }
+  .service-mark {
+    left: 25%;
+    top: 53%;
+    height: 82svh;
+    translate: -50% -50%;
+  }
+  .service-title {
+    padding: 0 max(3rem, 6vw);
+  }
+  .service-title h1 {
+    font-size: min(8vw, 17svh);
+  }
+}
+@media (min-width: 720px) {
+  .gallery {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+  }
+  .gallery .tile,
+  .gallery .tile:nth-child(5n + 1),
+  .gallery .tile:nth-child(5n + 4) {
+    aspect-ratio: auto;
+    height: min(76svh, 56vw);
+  }
+  .gallery .tile:nth-child(5n + 1) {
+    grid-column: span 8;
+  }
+  .gallery .tile:nth-child(5n + 2) {
+    grid-column: span 4;
+  }
+  .gallery .tile:nth-child(5n + 3) {
+    grid-column: span 5;
+  }
+  .gallery .tile:nth-child(5n + 4) {
+    grid-column: span 7;
+  }
+  .gallery .tile:nth-child(5n + 5) {
+    grid-column: 1 / -1;
+    height: min(92svh, 62vw);
+  }
+}
+.stage-list {
+  display: grid;
+  gap: 0 3rem;
+}
+.stage-list li {
+  border-top: 2px solid currentColor;
+  padding-block: 1rem 2.5rem;
+}
+@media (min-width: 720px) {
+  .stage-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- the archive */
+.archive {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+.archive .tile {
+  aspect-ratio: 4 / 5;
+}
+@media (min-width: 720px) {
+  .archive {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* ---------- /links, the card behind the printed code */
+.links-card a.entry {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+  border: 2px solid #232153;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.links-card a.entry:hover,
+.links-card a.entry.primary {
+  color: #fff;
+  background: #232153;
+}
+.links-card a.entry.primary:hover {
+  background: #302d6b;
+}
+
+html.lazy :is(main > :not(#hero), footer) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  html:not(.motion) .stages ol {
+    padding-bottom: 14svh;
+  }
+}
