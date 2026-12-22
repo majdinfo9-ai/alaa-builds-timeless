@@ -90,6 +90,7 @@ function Hero({ slug, title, short }: { slug: ServiceSlug; title: string; short:
       ref={track}
       className={`service-hero ${wall === "concrete" ? "" : "dark"}`}
       data-ground={wall === "concrete" ? "clear" : "clear-light"}
+      data-rest=""
     >
       <Surface wall={wall} eager />
       <div

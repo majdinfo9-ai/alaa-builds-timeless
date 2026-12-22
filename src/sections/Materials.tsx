@@ -81,12 +81,7 @@ export function Materials() {
       </div>
       <div className="walls">
         {PANELS.map((p) => (
-          <div
-            key={p.wall}
-            className={`wall ${p.size}`}
-            data-raked=""
-            data-ground={p.wall === "walnut" ? "clear-light" : "clear"}
-          >
+          <div key={p.wall} className={`wall ${p.size}`} data-raked="" data-ground="paper">
             <Surface wall={p.wall} />
             <Engraving id={p.wall} wall={p.wall} className="wall-mark" />
             <div className="wall-sun" aria-hidden="true" />

@@ -21,9 +21,13 @@ import { SITE_URL } from "@/lib/company";
 
 /**
  * Runs before the first paint. `motion` turns the scroll scenes on, `seen` shows the logo
- * already built. If the app never starts, the page falls back to its complete still version.
+ * already built, `lazy` holds back the layout of later sections on a first visit. If the app never starts, the page falls back to its complete still version.
  */
-const BOOT = `(function(w,d){var c=d.documentElement.classList;try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){c.add('motion');w.__motionTimer=setTimeout(function(){c.remove('motion')},12000)}if(sessionStorage.getItem('door')||location.hash||location.pathname!=='/')c.add('seen')}catch(e){}})(window,document)`;
+const BOOT = `(function(w,d){var c=d.documentElement.classList;try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){c.add('motion');w.__motionTimer=setTimeout(function(){c.remove('motion','lazy')},12000)}if(sessionStorage.getItem('door')||location.hash||location.pathname!=='/')c.add('seen');else c.add('lazy')}catch(e){}})(window,document)`;
+
+/** Without JavaScript nothing can draw the canvases, so their space closes up and the bar is solid. */
+const NO_SCRIPT =
+  ".head,.head[data-ground]{color:#fff;background:#232153}.head button,.band,.insta canvas,.crafts canvas{display:none!important}.stages ol{padding-bottom:4rem!important}.stages .stage{min-height:0!important}.ending-door{height:auto!important;min-height:0!important;padding-bottom:4rem}";
 
 function NotFoundComponent() {
   return <ClosedDoor title="الصفحة غير موجودة" text="الصفحة التي تبحث عنها لم تعد متاحة." />;
@@ -99,6 +103,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT }} />
         <HeadContent />
+        <noscript dangerouslySetInnerHTML={{ __html: `<style>${NO_SCRIPT}</style>` }} />
       </head>
       <body>
         {children}
@@ -112,8 +117,27 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  // The app is alive, so the still fallback is no longer needed.
-  useEffect(() => clearTimeout(window.__motionTimer), []);
+  useEffect(() => {
+    // The app is alive, so the still fallback is no longer needed.
+    clearTimeout(window.__motionTimer);
+    // First visit: lay out the rest of the page one section at a time, in idle moments.
+    const root = document.documentElement;
+    if (!root.classList.contains("lazy")) return;
+    const rest = [...document.querySelectorAll<HTMLElement>("main > :not(#hero), footer")];
+    const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 60));
+    const next = () => {
+      const el = rest.shift();
+      if (!el) {
+        root.classList.remove("lazy");
+        dispatchEvent(new Event("resize"));
+        return;
+      }
+      el.style.contentVisibility = "visible";
+      void el.offsetHeight;
+      idle(next);
+    };
+    idle(next);
+  }, []);
 
   // The /links page (opened from the QR code) is a standalone card without the site header/footer.
   if (pathname === "/links" || pathname === "/links/") {

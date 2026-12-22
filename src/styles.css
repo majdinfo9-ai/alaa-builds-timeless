@@ -1094,11 +1094,12 @@ html.motion .tile img {
 }
 html:not(.motion) .stages {
   color: #fff;
+  background: #232153;
 }
 html:not(.motion) .stages ol {
   display: grid;
   gap: 1rem;
-  padding-bottom: 60svh;
+  padding-bottom: max(92svh, 47rem);
 }
 html:not(.motion) .stages h3 {
   font-size: 1.75rem;
@@ -1562,4 +1563,14 @@ html.motion .insta[data-open] .ig-tile {
 }
 .links-card a.entry.primary:hover {
   background: #302d6b;
+}
+
+html.lazy :is(main > :not(#hero), footer) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100svh;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 4/5) {
+  html:not(.motion) .stages ol {
+    padding-bottom: 14svh;
+  }
 }

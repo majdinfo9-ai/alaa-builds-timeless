@@ -86,6 +86,8 @@ type SceneOptions = {
   plays?: number;
   /** Extra per-frame easing. Return true while still moving. */
   idle?: () => boolean;
+  /** The canvas is still covered, so drawing it would only cost time. */
+  waits?: (progress: number) => boolean;
   /** Progress shown when the visitor has asked for reduced motion. */
   still?: number;
 };
@@ -103,7 +105,7 @@ export function useScene(options: SceneOptions) {
     const el = track.current;
     if (!el) return;
     const cv = canvas?.current ?? null;
-    const ctx = cv?.getContext("2d") ?? null;
+    let ctx: Ctx | null = null;
     const view: View = { w: 0, h: 0, narrow: true };
     const moving = motionAllowed();
     const smooth = matchMedia("(pointer: fine)").matches ? 13 : 24;
@@ -123,10 +125,6 @@ export function useScene(options: SceneOptions) {
       if (w === view.w && h === view.h && next === ratio) return;
       ratio = next;
       Object.assign(view, { w, h, narrow: w < 720 || w < h * 0.8 });
-      if (cv) {
-        cv.width = Math.round(w * ratio);
-        cv.height = Math.round(h * ratio);
-      }
       dirty = true;
       wake();
     };
@@ -151,13 +149,22 @@ export function useScene(options: SceneOptions) {
       if (p !== shown || dirty || playing || drifting) {
         shown = p;
         dirty = false;
-        if (ctx && o.draw) {
+        if (cv && o.draw && !o.waits?.(p)) {
+          const cw = Math.round(view.w * ratio);
+          const ch = Math.round(view.h * ratio);
+          if (cv.width !== cw || cv.height !== ch) {
+            cv.width = cw;
+            cv.height = ch;
+          }
+          ctx ??= cv.getContext("2d");
+          if (!ctx) return false;
           ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
           ctx.globalAlpha = 1;
           ctx.imageSmoothingQuality = "medium";
           o.draw(ctx, view, p, time);
         }
         o.sync?.(p, view);
+        if (o.waits?.(p)) dirty = true;
       }
       if (o.plays && !playing && started >= 0 && time < o.plays) dirty = true;
       return p !== target || playing || drifting;
@@ -195,7 +202,7 @@ export function useScene(options: SceneOptions) {
       dirty = true;
       wake();
     });
-    measure();
+    // The observer reports the first size after layout, so nothing here forces one.
     const stop = onFrame(step);
     return () => {
       stop();

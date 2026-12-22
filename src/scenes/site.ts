@@ -58,7 +58,7 @@ export const createSite = (): Draw => (x, view, p) => {
   const tone = (day: string, night: string) => (dusk ? mix(day, night, dusk) : day);
 
   // One unit is one film pixel. The lot is composed for the viewport, not scaled from 16:9.
-  const k = narrow ? Math.min(w / 640, (h * 0.52) / 850) : Math.min(h / 1200, w / 1500);
+  const k = narrow ? Math.min(w / 640, (h * 0.52) / 850) : Math.min(h / 1200, w / 1900);
   const ground = narrow ? h * 0.83 : h * 0.82;
   const lot = narrow ? w * 0.5 - 250 * k : w * 0.2;
 

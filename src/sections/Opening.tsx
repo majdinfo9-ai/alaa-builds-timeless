@@ -52,6 +52,7 @@ export function Opening() {
     canvas,
     progress: pinned,
     draw,
+    waits: (p) => p === 0 && document.documentElement.classList.contains("lazy"),
     images: IMAGES,
     onImage: (name, im) => {
       state.current.images[name as RoomPhoto] = im;
@@ -173,7 +174,7 @@ export function Opening() {
             </button>
           </div>
         </div>
-        <div ref={city} className="skyline">
+        <div ref={city} className="skyline" data-ground="paper" data-still="">
           <div className="sky">
             <h1>
               <span className="mask a">

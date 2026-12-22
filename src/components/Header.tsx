@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { CONTACT, HELLO, waLink } from "@/lib/company";
-import { onFrame } from "@/scene/engine";
+import { motionAllowed, onFrame } from "@/scene/engine";
 import { Lockup, Mark } from "./Brand";
 import { WhatsApp } from "./icons";
 
@@ -27,11 +27,20 @@ export function Header() {
       const line = (bar.current?.offsetHeight ?? 64) / 2;
       let ground = "paper";
       for (const el of document.querySelectorAll<HTMLElement>("[data-ground]")) {
-        if (el === bar.current) continue;
+        // `data-still` grounds only exist as places of their own when nothing is pinned.
+        if (el === bar.current || (el.dataset.still !== undefined && motionAllowed())) continue;
+        // Parts of a section only matter while that section is behind the bar.
+        const outer = el.parentElement?.closest<HTMLElement>("main > section");
+        if (outer) {
+          const o = outer.getBoundingClientRect();
+          if (o.top > line || o.bottom < line) continue;
+        }
         const r = el.getBoundingClientRect();
         // Raked sections take over once half of their edge has passed the bar.
         const rake = el.dataset.raked === undefined ? 0 : innerWidth * 0.05;
-        if (r.top + rake <= line && r.bottom + rake > line) ground = el.dataset.ground!;
+        if (r.top + rake <= line && r.bottom + rake > line)
+          // `data-rest` grounds are clear at rest, solid once their title passes underneath.
+          ground = el.dataset.rest !== undefined && r.top < -40 ? "paper" : el.dataset.ground!;
       }
       if (ground !== last && bar.current) bar.current.dataset.ground = last = ground;
       return false;

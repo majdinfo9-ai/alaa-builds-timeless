@@ -17,7 +17,11 @@ function Band() {
   const draw = useMemo(() => createWords(5), []);
   useScene({ track, canvas, progress: passing, draw, still: 0.5 });
   return (
-    <div ref={track} data-ground="indigo" className="relative h-[62svh] bg-indigo md:h-[84svh]">
+    <div
+      ref={track}
+      data-ground="indigo"
+      className="band relative h-[62svh] bg-indigo md:h-[84svh]"
+    >
       <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       <p className="sr-only">نبني ما يبقى</p>
     </div>

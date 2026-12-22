@@ -19,7 +19,11 @@ export function Stages() {
     still: 1,
     sync: (p) => {
       const el = track.current;
-      if (!el || !motionAllowed()) return;
+      if (!el) return;
+      if (!motionAllowed()) {
+        el.dataset.ground = "indigo";
+        return;
+      }
       const night = span(p, DUSK[0], DUSK[1], linear) > 0.45;
       el.dataset.ground = night ? "clear-light" : "clear";
       let now = 0;
