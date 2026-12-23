@@ -18,6 +18,8 @@ import type { Draw, View } from "@/scene/engine";
 export type CraftPhoto = "k21" | "k14" | "k9" | "k20" | "w46" | "w15" | "w53" | "w18";
 const LEFT: CraftPhoto[] = ["k21", "k9", "k14", "k20"];
 const RIGHT: CraftPhoto[] = ["w46", "w15", "w53", "w18"];
+/** Phones show two photos in each half instead of four. */
+const shownOn = (narrow: boolean) => (narrow ? 2 : 4);
 
 /** Where the finished logo stands, shared with the HTML around it. */
 export const craftMark = ({ w, h, narrow }: View) => {
@@ -86,19 +88,20 @@ function window(
 export const createCrafts =
   (images: Partial<Record<CraftPhoto, Img>>): Draw =>
   (x, view, p) => {
-    const { w, h } = view;
+    const { w, h, narrow } = view;
+    const n = shownOn(narrow);
     rect(x, 0, 0, w, h, C.paper);
     const m = craftMark(view);
     const close = span(p, CLOSE[0], CLOSE[1], build);
     const place = (shape: Pt[]): Pt[] => shape.map(([a, b]) => [a * m.s + m.x, b * m.s + m.y]);
     const morph = (from: Pt[], to: Pt[]): Pt[] =>
       to.map((q, i) => [lerp(from[i][0], q[0], close), lerp(from[i][1], q[1], close)]);
-    const at = 3.999 * span(p, 0.3, 1, linear);
-    window(x, images, LEFT, morph(wideLeft(w, h), place(MARK_LEFT)), at, 0.4);
+    const at = (n - 0.001) * span(p, 0.3, 1, linear);
+    window(x, images, LEFT.slice(0, n), morph(wideLeft(w, h), place(MARK_LEFT)), at, 0.4);
     window(
       x,
       images,
-      RIGHT,
+      RIGHT.slice(0, n),
       morph(wideRight(w, h), place(MARK_RIGHT)),
       Math.max(0, at - 0.45),
       0.5,
