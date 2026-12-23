@@ -53,7 +53,7 @@ export function Opening() {
     progress: pinned,
     draw,
     waits: (p) => p === 0 && document.documentElement.classList.contains("lazy"),
-    images: IMAGES,
+    images: (narrow) => (narrow ? { w12, k13, w25, w53 } : IMAGES),
     onImage: (name, im) => {
       state.current.images[name as RoomPhoto] = im;
     },

@@ -14,8 +14,16 @@ const TEAM = [
 function Band() {
   const track = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const draw = useMemo(() => createWords(5), []);
-  useScene({ track, canvas, progress: passing, draw, still: 0.5 });
+  const state = useRef({ missing: false });
+  const draw = useMemo(() => createWords(state.current), []);
+  useScene({
+    track,
+    canvas,
+    progress: passing,
+    draw,
+    idle: () => state.current.missing,
+    still: 0.5,
+  });
   return (
     <div
       ref={track}

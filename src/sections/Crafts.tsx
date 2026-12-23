@@ -29,7 +29,7 @@ export function Crafts() {
     canvas,
     progress: pinned,
     draw,
-    images: IMAGES,
+    images: (narrow) => (narrow ? { k21, k9, w46, w15 } : IMAGES),
     onImage: (name, im) => {
       images.current[name as CraftPhoto] = im;
     },

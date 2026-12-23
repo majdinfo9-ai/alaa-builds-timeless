@@ -41,6 +41,15 @@ export function loadImage(url: string): Promise<Img> {
   let hit = cache.get(url);
   if (!hit) {
     hit = (async () => {
+      // A bitmap is decoded off the main thread once, so the first draw does not stop the page.
+      if ("createImageBitmap" in window) {
+        try {
+          const file = await fetch(url);
+          if (file.ok) return await createImageBitmap(await file.blob());
+        } catch {
+          // Fall through to a plain image.
+        }
+      }
       const im = new Image();
       im.src = url;
       await im.decode();
@@ -80,7 +89,8 @@ type SceneOptions = {
   draw?: Draw;
   /** Move HTML along with the canvas. */
   sync?: (progress: number, view: View) => void;
-  images?: Record<string, string>;
+  /** Photos the scene draws. Phones are only asked for the ones they show. */
+  images?: (narrow: boolean) => Record<string, string>;
   onImage?: (name: string, image: Img) => void;
   /** Milliseconds the scene plays by itself once it is in view. */
   plays?: number;
@@ -108,7 +118,8 @@ export function useScene(options: SceneOptions) {
     let ctx: Ctx | null = null;
     const view: View = { w: 0, h: 0, narrow: true };
     const moving = motionAllowed();
-    const smooth = matchMedia("(pointer: fine)").matches ? 13 : 24;
+    const fine = matchMedia("(pointer: fine)").matches;
+    const smooth = fine ? 13 : 24;
     let near = false;
     let inView = false;
     let dirty = true;
@@ -117,14 +128,32 @@ export function useScene(options: SceneOptions) {
     let started = -1;
     let ratio = 1;
 
+    const asked = new Set<string>();
+    const fetchImages = () => {
+      if (!view.w) return;
+      const { images, onImage } = live.current;
+      for (const [name, url] of Object.entries(images?.(view.narrow) ?? {})) {
+        if (asked.has(name)) continue;
+        asked.add(name);
+        loadImage(url).then((im) => {
+          onImage?.(name, im);
+          dirty = true;
+          wake();
+        });
+      }
+    };
+
     const measure = () => {
       const box = cv?.parentElement ?? el;
       const w = box.clientWidth;
       const h = box.clientHeight;
-      const next = Math.min(devicePixelRatio || 1, 2);
+      const small = w < 720 || w < h * 0.8;
+      // On a phone 1.5 looks the same in motion and fills almost half as many pixels as 2.
+      const next = Math.min(devicePixelRatio || 1, small && !fine ? 1.5 : 2);
       if (w === view.w && h === view.h && next === ratio) return;
       ratio = next;
-      Object.assign(view, { w, h, narrow: w < 720 || w < h * 0.8 });
+      Object.assign(view, { w, h, narrow: small });
+      if (near) fetchImages();
       dirty = true;
       wake();
     };
@@ -146,7 +175,7 @@ export function useScene(options: SceneOptions) {
         playing = started >= 0 && time < o.plays;
       }
       let drew = false;
-      const drifting = moving && (o.idle?.() ?? false);
+      const drifting = o.idle?.() ?? false;
       if (p !== shown || dirty || playing || drifting) {
         shown = p;
         dirty = false;
@@ -180,14 +209,7 @@ export function useScene(options: SceneOptions) {
         near = entry.isIntersecting;
         if (!near) return;
         dirty = true;
-        const { images, onImage } = live.current;
-        for (const [name, url] of Object.entries(images ?? {})) {
-          loadImage(url).then((im) => {
-            onImage?.(name, im);
-            dirty = true;
-            wake();
-          });
-        }
+        fetchImages();
         wake();
       },
       { rootMargin: "60% 0px" },

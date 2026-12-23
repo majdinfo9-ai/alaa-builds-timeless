@@ -38,7 +38,8 @@ export function Materials() {
   // Window light crosses each wall with scroll. The pointer can lean on it a little.
   useEffect(() => {
     const el = root.current;
-    if (!el || !motionAllowed()) return;
+    // On phones the light rests on the wall: moving it means four layers larger than the screen.
+    if (!el || !motionAllowed() || innerWidth < 720) return;
     const walls = [...el.querySelectorAll<HTMLElement>(".wall")];
     let wanted = 0;
     let lean = 0;
