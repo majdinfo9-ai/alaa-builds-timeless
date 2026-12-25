@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import w12 from "@/assets/scene/w12.webp";
 import { COMPANY, CONTACT, SITE_URL } from "@/lib/company";
 import { SOCIAL } from "@/lib/social";
 import { SERVICES } from "@/content/services";
@@ -43,10 +42,7 @@ const COMPANY_DATA = {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [{ property: "og:url", content: `${SITE_URL}/` }],
-    links: [
-      { rel: "canonical", href: `${SITE_URL}/` },
-      { rel: "preload", as: "image", href: w12, fetchPriority: "high" },
-    ],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(COMPANY_DATA) }],
   }),
   component: Index,

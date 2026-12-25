@@ -14,6 +14,7 @@ import {
   lerp,
   linear,
   mark,
+  mix,
   poly,
   rect,
   settle,
@@ -24,7 +25,7 @@ import {
 } from "@/scene/math";
 import type { Draw, View } from "@/scene/engine";
 
-export type RoomPhoto = "w12" | "w25" | "w46" | "w53" | "k13" | "k20" | "k21" | "walnut";
+export type RoomPhoto = "w25" | "w46" | "w53" | "k13" | "k20" | "k21" | "walnut";
 type Building = {
   /** Height as a share of the screen. */
   h: number;
@@ -82,6 +83,32 @@ export const CUES = {
 
 const camera = bezier(0.6, 0, 0.5, 0.7);
 
+/** Behind the door: doorway after doorway, from walnut to light. */
+const DEPTHS = [
+  { size: 1, colour: "#8A5A30" },
+  { size: 0.78, colour: C.walnut },
+  { size: 0.59, colour: "#CB9B62" },
+  { size: 0.43, colour: C.light },
+  { size: 0.29, colour: "#F8E6C8" },
+];
+const VANISH = 40;
+
+/**
+ * The doorways at a point of the walk. They open up to the size of the first as you reach them.
+ * Once inside, the light settles into walnut, which the header and the rooms both sit well on.
+ */
+export const doorways = (push: number, inside = 0) =>
+  DEPTHS.map(({ size, colour }, i) => {
+    const k = size ** (1 - push);
+    // Fading through the doorways' own colours keeps the light golden all the way down.
+    const step = i * (1 - inside);
+    const at = Math.min(Math.floor(step), DEPTHS.length - 2);
+    return {
+      colour: inside > 0 ? mix(DEPTHS[at].colour, DEPTHS[at + 1].colour, step - at) : colour,
+      shape: DOOR.map(([px, py]): Pt => [px * k, VANISH + (py - VANISH) * k]),
+    };
+  });
+
 export type OpeningState = { images: Partial<Record<RoomPhoto, Img>>; lean: number };
 
 export const createOpening = (state: OpeningState): Draw => {
@@ -98,18 +125,14 @@ export const createOpening = (state: OpeningState): Draw => {
     x.translate(0, -28 * span(push, 0, 0.4, linear));
     fill(x, MARK_LEFT, C.white);
     fill(x, MARK_RIGHT, C.white);
-    x.save();
-    poly(x, DOOR);
-    x.clip();
-    const photo = im.w12;
-    if (photo) {
-      const full = (Math.max(w, (h * photo.width) / photo.height) * 1.08) / end;
-      const pw = lerp(300, full, push);
-      const ph = (pw * photo.height) / photo.width;
-      x.drawImage(photo, -pw * lerp(0.385, 0.5, push), 28 - ph * lerp(0.56, 0.5, push), pw, ph);
-    } else rect(x, -80, -400, 160, 900, C.light);
-    rect(x, -80, -400, 160, 900, alpha(C.deep, 0.4 * span(s, 0.24, 0.34, linear)));
-    x.restore();
+    const inside = span(s, 0.19, 0.3, linear);
+    for (const { shape, colour } of doorways(push, inside)) fill(x, shape, colour);
+    if (inside > 0) {
+      const g = x.createRadialGradient(0, 60, 0, 0, 60, 230);
+      g.addColorStop(0, alpha(C.light, 0.62 * inside));
+      g.addColorStop(1, alpha(C.light, 0));
+      fill(x, DOOR, g);
+    }
     const spill = 1 - span(push, 0, 0.35, linear);
     if (spill > 0) {
       const g = x.createLinearGradient(0, 262, 0, 560);
