@@ -3,7 +3,6 @@ import photos from "virtual:photos/home";
 import k13 from "@/assets/scene/k13.webp";
 import k20 from "@/assets/scene/k20.webp";
 import k21 from "@/assets/scene/k21.webp";
-import w12 from "@/assets/scene/w12.webp";
 import w25 from "@/assets/scene/w25.webp";
 import w46 from "@/assets/scene/w46.webp";
 import w53 from "@/assets/scene/w53.webp";
@@ -19,13 +18,14 @@ import {
   CUES,
   ROOMS,
   createOpening,
+  doorways,
   roofDirection,
   wordAt,
   type OpeningState,
   type RoomPhoto,
 } from "@/scenes/opening";
 
-const IMAGES: Record<RoomPhoto, string> = { w12, k13, w25, w53, k21, w46, k20, walnut };
+const IMAGES: Record<RoomPhoto, string> = { k13, w25, w53, k21, w46, k20, walnut };
 const PHOTO_ID: Partial<Record<RoomPhoto, string>> = {
   w25: "wood/25.jpg",
   w46: "wood/46.jpg",
@@ -53,7 +53,7 @@ export function Opening() {
     progress: pinned,
     draw,
     waits: (p) => p === 0 && document.documentElement.classList.contains("lazy"),
-    images: (narrow) => (narrow ? { w12, k13, w25, w53 } : IMAGES),
+    images: (narrow) => (narrow ? { k13, w25, w53 } : IMAGES),
     onImage: (name, im) => {
       state.current.images[name as RoomPhoto] = im;
     },
@@ -295,7 +295,9 @@ function DoorBuild() {
             />
           </g>
           <g clipPath="url(#dm-door)">
-            <image href={w12} x="-115.5" y="-331.8" width="300" height="642.6" />
+            {doorways(0).map((d) => (
+              <polygon key={d.colour} points={points(d.shape)} fill={d.colour} />
+            ))}
             <rect className="shutter" x="-90" y="-260" width="180" height="560" fill="#232153" />
           </g>
           <g className="survey" strokeWidth="1">
